@@ -1,0 +1,39 @@
+{
+  "name": "liblibrezam",
+  "version": "1.0.0",
+  "description": "Normalized music recognition for the Librezam backends. The free build fingerprints Netease audio through a preprocessing proxy and does not include ACRCloud credentials.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build:shazam": "test -x node-shazam-api/node_modules/.bin/tsc || npm install --prefix node-shazam-api --ignore-scripts; npm run build --prefix node-shazam-api",
+    "build": "npm run build:shazam && tsc -p tsconfig.json",
+    "prepare": "npm run build:shazam",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json",
+    "test": "npm run typecheck && node --import tsx --test test/*.test.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "AGPL-3.0-only",
+  "dependencies": {
+    "node-web-audio-api": "^1.0.4",
+    "shazam-api": "file:./node-shazam-api"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}

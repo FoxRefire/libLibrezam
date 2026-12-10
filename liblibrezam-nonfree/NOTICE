@@ -1,0 +1,13 @@
+liblibrezam-nonfree is two pieces shipped together.
+
+The TypeScript sources in src/ are licensed under the GNU Affero General Public
+License version 3, the same terms as liblibrezam. A copy is in the LICENSE file.
+
+vendor/sandbox.bundle.cjs and vendor/afp.wasm are the proprietary NetEase
+fingerprint implementation taken from ncm-recognizer-proxy/ncm-audio-recognize.
+They are not Free Software and are not covered by the AGPL grant. The free
+package liblibrezam does not include them. Use this package only if you have
+the right to use that blob.
+
+The local encoder creates a fingerprint on this machine. Song matching still
+calls https://interface.music.163.com/api/music/audio/match.
