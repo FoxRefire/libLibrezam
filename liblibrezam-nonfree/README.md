@@ -1,6 +1,8 @@
 # liblibrezam-nonfree
 
-`liblibrezam` と同じ `recognize(audio, backend, options)` です。Netease だけ、同梱したプロプライエタリなブロブでフィンガープリントをローカルに作ります。Free 版へプロキシ URL を渡す必要はありません。
+[日本語](README_JA.md)
+
+The same `recognize(audio, backend, options)` as `liblibrezam`. For Netease only, fingerprints are created locally with the bundled proprietary blob. There is no need to pass a proxy URL to the free package.
 
 ```ts
 import { recognize, createNeteaseFingerprint } from 'liblibrezam-nonfree'
@@ -10,17 +12,17 @@ const result = await recognize('./clip.wav', 'netease', {
 })
 ```
 
-`vendor/sandbox.bundle.cjs` と `vendor/afp.wasm` は `ncm-recognizer-proxy/ncm-audio-recognize` にあるブロブです。Free 版には入れていません。詳しくは `NOTICE` を見てください。
+`vendor/sandbox.bundle.cjs` and `vendor/afp.wasm` are the blobs from `ncm-recognizer-proxy/ncm-audio-recognize`. They are not included in the free package. See `NOTICE` for details.
 
-ローカル作成後の曲検索は、これまでどおり `https://interface.music.163.com/api/music/audio/match` です。`netease.proxyUrl` を渡しても、このパッケージの Netease 認識では使いません。
+Track lookup after local fingerprinting still goes to `https://interface.music.163.com/api/music/audio/match`. Passing `netease.proxyUrl` has no effect on Netease recognition in this package.
 
-Shazam の言語、AudD / ACRCloud の API 情報、Tencent と ACRCloud の `original` / `humming` / `both` は Free 版と同じオプションです。ACRCloud のデフォルト認証情報はこちらにもありません。
+Shazam language, AudD / ACRCloud API credentials, and the Tencent and ACRCloud modes `original` / `humming` / `both` use the same options as the free package. Default ACRCloud credentials are not included here either.
 
-音声の入力はファイルパス、`Blob`、`Uint8Array`、`ArrayBuffer` です。Node.js 専用です。
+Audio input is a file path, a `Blob`, a `Uint8Array`, or an `ArrayBuffer`. Node.js only.
 
 ```sh
 npm install
 npm test
 ```
 
-`npm test` は隣の `liblibrezam` もビルドします。
+`npm test` also builds the neighboring `liblibrezam`.

@@ -1,10 +1,12 @@
 # liblibrezam
 
-Librezam の各バックエンド（Shazam、AudD、ACRCloud、Tencent、Netease、Kugou）へ音声を送り、同じ形の認識結果を返す Rust ライブラリです。TypeScript 版と同じフィールドを返します。
+[日本語](README_JA.md)
 
-Shazam の指紋は [songrec-lib](https://lib.rs/crates/songrec-lib) が作ります。言語・国・タイムゾーンを指定できるよう、Shazam への HTTP リクエスト自体はこのクレートが送ります。
+A Rust library that sends audio to each Librezam backend (Shazam, AudD, ACRCloud, Tencent, Netease, and Kugou) and returns recognition results in the same shape. It returns the same fields as the TypeScript package.
 
-音声はファイルパスか、ファイルそのもののバイト列です。`recognize` は非同期で、実行には tokio のランタイムが必要です。
+Shazam fingerprints are built by [songrec-lib](https://lib.rs/crates/songrec-lib). This crate sends the HTTP request to Shazam itself, so language, country, and timezone can be set.
+
+Audio is a file path or the raw bytes of the file. `recognize` is async and needs a tokio runtime.
 
 ```rust
 use liblibrezam::{recognize, RecognizeOptions, ShazamOptions};
@@ -22,85 +24,85 @@ result.album
 result.spotify
 ```
 
-`result` は常に `title`、`artist`、`album`、`art`、`backend` を持ちます。API が曲の直リンクを返した項目はそれを使い、空いている配信先には検索 URL を足します。検索 URL が不要なときは `streaming_links: false` です。
+`result` always has `title`, `artist`, `album`, `art`, and `backend`. Fields for which the API returned a direct track link use that link. Empty streaming services are filled in with a search URL. Set `streaming_links: false` when search URLs are not wanted.
 
-## バックエンド
+## Backends
 
-| 名前 | 別名 | 必要なオプション |
+| Name | Aliases | Required options |
 | --- | --- | --- |
-| `shazam` | | `shazam.language`、`shazam.country`、`shazam.timezone` |
+| `shazam` | | `shazam.language`, `shazam.country`, `shazam.timezone` |
 | `audd` | | `audd.api_token` |
-| `acr` | `acrcloud` | `acr.host`、`acr.access_key`、`acr.access_secret`、`acr.mode` |
-| `tencent` | `qq`、`qqmusic` | `tencent.mode` |
+| `acr` | `acrcloud` | `acr.host`, `acr.access_key`, `acr.access_secret`, `acr.mode` |
+| `tencent` | `qq`, `qqmusic` | `tencent.mode` |
 | `netease` | `ncm` | `netease.proxy_url` |
 | `kugou` | `kg` | |
 
-`MatchMode` は `Original`（元音源）、`Humming`（ハミング）、`Both` です。省略時は `Both` で、元音源の一致を優先します。Tencent では元音源が `fpType=5`、ハミングが `fpType=4` です。`Both` は元音源が `not_match` のときだけハミングへ切り替えます。
+`MatchMode` is `Original` (the source recording), `Humming`, and `Both`. The default is `Both`, which prefers a match against the source recording. On Tencent, the source recording is `fpType=5` and humming is `fpType=4`. `Both` switches to humming only when the source recording returns `not_match`.
 
-Shazam の `language` は結果メタデータの言語です。`ja` や `ja-JP` を渡せます。地域を付けて `country` を省略すると、その地域が店頭コードになります。省略時は `en` / `US` です。`timezone` の省略時は `Europe/Paris` です。
+Shazam's `language` is the language of the result metadata. `ja` or `ja-JP` can be passed. If a region is included and `country` is omitted, that region becomes the storefront code. The defaults are `en` / `US`. The default `timezone` is `Europe/Paris`.
 
-`RecognizeOptions.http` で HTTP クライアントを差し替えられます。既定は rustls を使う reqwest です。
+The HTTP client can be replaced with `RecognizeOptions.http`. The default is reqwest with rustls.
 
 ## Netease
 
-フィンガープリントの作成にはプロプライエタリなブロブが必要です。このクレートにはブロブもローカルエンコーダも含めていません。事前処理プロキシの URL だけを渡します。
+Creating a fingerprint requires a proprietary blob. This crate includes neither the blob nor a local encoder. Pass only the URL of a preprocessing proxy.
 
 ```rust
 options.netease = Some(NeteaseOptions::new("https://example.com/api"));
 recognize(audio, "netease", &options).await?;
 ```
 
-プロキシには 48 kHz・モノラル・little-endian の float32 PCM を `application/octet-stream` で送ります。次のいずれかを返します。
+The library sends 48 kHz mono little-endian float32 PCM to the proxy as `application/octet-stream`. The proxy returns one of the following:
 
-- フィンガープリント文字列、または `{ "fingerprint": "..." }`（`rawdata` / `encoded` でも可）
-- 既存のフルプロキシと同じ認識結果の配列
+- A fingerprint string, or `{ "fingerprint": "..." }` (`rawdata` / `encoded` are also accepted)
+- An array of recognition results, in the same shape as an existing full proxy
 
-フィンガープリントが返った場合、このライブラリが `https://interface.music.163.com/api/music/audio/match` を呼びます。
+When a fingerprint is returned, this library calls `https://interface.music.163.com/api/music/audio/match`.
 
 ## ACRCloud
 
-デフォルトの認証情報は含めていません。ホスト、アクセスキー、シークレットを毎回指定します。
+Default credentials are not included. Pass the host, access key, and secret on every call.
 
 ```rust
 let mut acr = AcrOptions::new("identify-eu-west-1.acrcloud.com", "...", "...");
 acr.mode = Some(MatchMode::Humming);
 ```
 
-## その他
+## Other
 
-- `include_raw: true` で提供者の応答を `raw` に残します。
-- 圧縮音声のデコードは rodio（WAV、MP3、FLAC、Ogg、AAC など）です。
-- 一致しない場合は `RecognitionError` を返します。`error.backend` にバックエンド名が入ります。
+- `include_raw: true` keeps the provider response on `raw`.
+- Compressed audio is decoded with rodio (WAV, MP3, FLAC, Ogg, AAC, and others).
+- When nothing matches, the library returns `RecognitionError`. `error.backend` is the backend name.
 
 ```sh
 cargo test --manifest-path rust/liblibrezam/Cargo.toml
 ```
 
-Shazam の指紋は crates.io の [songrec-lib](https://lib.rs/crates/songrec-lib) 0.5.4 です。GTK や libadwaita は使いません。
+Shazam fingerprints come from [songrec-lib](https://lib.rs/crates/songrec-lib) 0.5.4 on crates.io. GTK and libadwaita are not used.
 
 ## Android NDK
 
-`build-android.sh` は NDK の clang で `arm64-v8a`、`armeabi-v7a`、`x86_64`、`x86` をクロスコンパイルします。ホストに CMake が必要です。Shazam の指紋ライブラリが AWS-LC を CMake で組み立てるためです。API 26 以上が必要です。64-bit の `.so` は 16 KB ページ境界に揃えます。リリースビルドの `.so` はデバッグ情報を削ります。
+`build-android.sh` cross-compiles `arm64-v8a`, `armeabi-v7a`, `x86_64`, and `x86` with the NDK clang. CMake is required on the host, because the Shazam fingerprint library builds AWS-LC with CMake. API level 26 or newer is required. 64-bit `.so` files are aligned to a 16 KB page boundary. Release `.so` files have debug info stripped.
 
 ```sh
 export ANDROID_NDK_HOME="$HOME/Android/Sdk/ndk/android-ndk-r27c"
 rust/liblibrezam/build-android.sh
 ```
 
-特定の ABI だけ作るときは `rust/liblibrezam/build-android.sh arm64-v8a` です。デバッグビルドは `ANDROID_BUILD_PROFILE=debug` です。Rust の Android ターゲットが無ければ、スクリプトが `rustup target add` します。
+To build a single ABI, run `rust/liblibrezam/build-android.sh arm64-v8a`. A debug build uses `ANDROID_BUILD_PROFILE=debug`. If the Rust Android targets are missing, the script runs `rustup target add`.
 
-成果物は次の場所です。
+Outputs:
 
 - `rust/liblibrezam/target/android/jniLibs/<abi>/liblibrezam.so`
 - `rust/liblibrezam/target/android/jniLibs/<abi>/liblibrezam.a`
 - `rust/liblibrezam/target/android/include/liblibrezam.h`
 
-共有ライブラリは `liblibrezam_recognize` と `liblibrezam_string_free` を出します。`c-api` feature がこの C ABI を有効にします。入力は音声ファイルのバイト列、バックエンド名、オプションの JSON です。成功時の戻り値は認識結果の JSON です。呼び出し側は `liblibrezam_string_free` で文字列を解放します。
+The shared library exports `liblibrezam_recognize` and `liblibrezam_string_free`. The `c-api` feature enables this C ABI. The input is the audio file bytes, the backend name, and options as JSON. On success, the return value is the recognition result as JSON. The caller frees the string with `liblibrezam_string_free`.
 
-バイト列から Shazam の指紋を作るときは一時ファイルを書きます。Android では呼ぶ前に `TMPDIR` をアプリのキャッシュディレクトリにしてください。
+Building a Shazam fingerprint from bytes writes a temporary file. On Android, set `TMPDIR` to the app cache directory before calling.
 
-静的ライブラリを自分の NDK モジュールにリンクするときは、最終リンクで `aaudio`、`android`、`log`、`dl`、`m` も付けます。共有ライブラリは `libdl`、`libm`、`libc` にリンク済みです。
+When linking the static library into your own NDK module, also link `aaudio`, `android`, `log`, `dl`, and `m` in the final link. The shared library is already linked against `libdl`, `libm`, and `libc`.
 
-## ライセンス
+## License
 
-GNU Affero General Public License v3 です。Shazam のシグネチャ生成は songrec-lib（GPL-3.0-or-later）を使います。組み合わせて配るときの条件は AGPL-3.0 になります。Kugou のリクエスト形は lx-music-desktop-enhanced（Apache-2.0）に沿っています。
+GNU Affero General Public License v3. Shazam signature generation uses songrec-lib (GPL-3.0-or-later). Distributing them together is under the terms of AGPL-3.0. The Kugou request shape follows lx-music-desktop-enhanced (Apache-2.0).

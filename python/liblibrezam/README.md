@@ -1,10 +1,12 @@
 # liblibrezam
 
-Librezam の各バックエンド（Shazam、AudD、ACRCloud、Tencent、Netease、Kugou）へ音声を送り、同じ形の認識結果を返す Python ライブラリです。TypeScript 版と同じフィールドを返します。
+[日本語](README_JA.md)
 
-Shazam の指紋生成と問い合わせは PyPI の [shazamio](https://pypi.org/project/shazamio/) が行います。
+A Python library that sends audio to each Librezam backend (Shazam, AudD, ACRCloud, Tencent, Netease, and Kugou) and returns recognition results in the same shape. It returns the same fields as the TypeScript package.
 
-音声はファイルパスか、ファイルそのもののバイト列です。
+Shazam fingerprint generation and queries are handled by [shazamio](https://pypi.org/project/shazamio/) on PyPI.
+
+Audio is a file path or the raw bytes of the file.
 
 ```python
 import asyncio
@@ -19,28 +21,28 @@ async def main():
 asyncio.run(main())
 ```
 
-`result` は常に `title`、`artist`、`album`、`art`、`backend` を持ちます。API が曲の直リンクを返した項目はそれを使い、空いている配信先には検索 URL を足します。検索 URL が不要なときは `streaming_links=False` です。
+`result` always has `title`, `artist`, `album`, `art`, and `backend`. Fields for which the API returned a direct track link use that link. Empty streaming services are filled in with a search URL. Pass `streaming_links=False` when search URLs are not wanted.
 
-## バックエンド
+## Backends
 
-| 名前 | 別名 | 必要なオプション |
+| Name | Aliases | Required options |
 | --- | --- | --- |
-| `shazam` | | `shazam.language`、`shazam.country`、`shazam.timezone` |
+| `shazam` | | `shazam.language`, `shazam.country`, `shazam.timezone` |
 | `audd` | | `audd.api_token` |
-| `acr` | `acrcloud` | `acr.host`、`acr.access_key`、`acr.access_secret`、`acr.mode` |
-| `tencent` | `qq`、`qqmusic` | `tencent.mode` |
+| `acr` | `acrcloud` | `acr.host`, `acr.access_key`, `acr.access_secret`, `acr.mode` |
+| `tencent` | `qq`, `qqmusic` | `tencent.mode` |
 | `netease` | `ncm` | `netease.proxy_url` |
 | `kugou` | `kg` | |
 
-`acr.mode` と `tencent.mode` は `original`（元音源）、`humming`（ハミング）、`both` です。省略時は `both` で、元音源の一致を優先します。Tencent では元音源が `fpType=5`、ハミングが `fpType=4` です。`both` は元音源が `not_match` のときだけハミングへ切り替えます。
+`acr.mode` and `tencent.mode` are `original` (the source recording), `humming`, and `both`. The default is `both`, which prefers a match against the source recording. On Tencent, the source recording is `fpType=5` and humming is `fpType=4`. With `both`, the library switches to humming only when the source recording returns `not_match`.
 
-Shazam の `language` は結果メタデータの言語です。`ja` や `ja-JP` を渡せます。地域を付けて `country` を省略すると、その地域が店頭コードになります。省略時は `en` / `US` です。指紋は shazamio が作り、`timezone` は shazamio のリクエスト形に載せて送ります。省略時は `Europe/Paris` です。
+Shazam's `language` is the language of the result metadata. `ja` or `ja-JP` can be passed. If a region is included and `country` is omitted, that region becomes the storefront code. The defaults are `en` / `US`. Fingerprints are built by shazamio, and `timezone` is sent in the request shape shazamio uses. The default timezone is `Europe/Paris`.
 
-Shazam 以外の HTTP は `RecognizeOptions.client` に渡した `httpx.AsyncClient` を使います。Shazam は shazamio 自身のクライアントを使います。
+HTTP for backends other than Shazam uses the `httpx.AsyncClient` passed as `RecognizeOptions.client`. Shazam uses shazamio's own client.
 
 ## Netease
 
-フィンガープリントの作成にはプロプライエタリなブロブが必要です。このパッケージにはブロブもローカルエンコーダも含めていません。事前処理プロキシの URL だけを渡します。
+Creating a fingerprint requires a proprietary blob. This package includes neither the blob nor a local encoder. Pass only the URL of a preprocessing proxy.
 
 ```python
 await recognize(audio, "netease", RecognizeOptions(
@@ -48,16 +50,16 @@ await recognize(audio, "netease", RecognizeOptions(
 ))
 ```
 
-プロキシには 48 kHz・モノラル・little-endian の float32 PCM を `application/octet-stream` で送ります。次のいずれかを返します。
+The library sends 48 kHz mono little-endian float32 PCM to the proxy as `application/octet-stream`. The proxy returns one of the following:
 
-- フィンガープリント文字列、または `{ "fingerprint": "..." }`（`rawdata` / `encoded` でも可）
-- 既存のフルプロキシと同じ認識結果の配列
+- A fingerprint string, or `{ "fingerprint": "..." }` (`rawdata` / `encoded` are also accepted)
+- An array of recognition results, in the same shape as an existing full proxy
 
-フィンガープリントが返った場合、このライブラリが `https://interface.music.163.com/api/music/audio/match` を呼びます。
+When a fingerprint is returned, this library calls `https://interface.music.163.com/api/music/audio/match`.
 
 ## ACRCloud
 
-デフォルトの認証情報は含めていません。ホスト、アクセスキー、シークレットを毎回指定します。
+Default credentials are not included. Pass the host, access key, and secret on every call.
 
 ```python
 await recognize(audio, "acr", RecognizeOptions(
@@ -70,19 +72,19 @@ await recognize(audio, "acr", RecognizeOptions(
 ))
 ```
 
-## その他
+## Other
 
-- `include_raw=True` で提供者の応答を `raw` に残します。
-- WAV（PCM 16bit / 8bit、IEEE float 32bit）はそのままデコードします。それ以外は `ffmpeg` が必要です。
-- 一致しない場合は `RecognitionError` を投げます。`error.backend` にバックエンド名が入ります。
+- `include_raw=True` keeps the provider response on `raw`.
+- WAV (PCM 16-bit / 8-bit and IEEE float 32-bit) is decoded as-is. Other formats require `ffmpeg`.
+- When nothing matches, the library raises `RecognitionError`. `error.backend` is the backend name.
 
 ```sh
 pip install -e python/liblibrezam
 python -m unittest discover -s python/liblibrezam/tests
 ```
 
-`shazamio` は PyPI の依存として入ります。
+`shazamio` is installed as a PyPI dependency.
 
-## ライセンス
+## License
 
-GNU Affero General Public License v3 です。Shazam は shazamio（MIT）を使います。Kugou のリクエスト形は lx-music-desktop-enhanced（Apache-2.0）に沿っています。
+GNU Affero General Public License v3. Shazam uses shazamio (MIT). The Kugou request shape follows lx-music-desktop-enhanced (Apache-2.0).

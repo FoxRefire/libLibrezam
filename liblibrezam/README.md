@@ -1,8 +1,10 @@
 # liblibrezam
 
-Librezam の各バックエンド（Shazam、AudD、ACRCloud、Tencent、Netease、Kugou）へ音声を送り、同じ形の認識結果を返すライブラリです。
+[日本語](README_JA.md)
 
-音声はファイルパス、`Blob`、`Uint8Array`（Node.js の `Buffer` を含む）、`ArrayBuffer` のいずれでも渡せます。
+A library that sends audio to each Librezam backend (Shazam, AudD, ACRCloud, Tencent, Netease, and Kugou) and returns recognition results in the same shape.
+
+Audio can be a file path, a `Blob`, a `Uint8Array` (including a Node.js `Buffer`), or an `ArrayBuffer`.
 
 ```ts
 import { recognize } from 'liblibrezam'
@@ -18,26 +20,26 @@ result.art
 result.spotify
 ```
 
-`result` は常に `title`、`artist`、`album`、`art`、`backend` を持ちます。API が曲の直リンクを返した項目はそれを使い、空いている配信先には検索 URL を足します。検索 URL が不要なときは `streamingLinks: false` です。
+`result` always has `title`, `artist`, `album`, `art`, and `backend`. Fields for which the API returned a direct track link use that link. Empty streaming services are filled in with a search URL. Pass `streamingLinks: false` when search URLs are not wanted.
 
-## バックエンド
+## Backends
 
-| 名前 | 別名 | 必要なオプション |
+| Name | Aliases | Required options |
 | --- | --- | --- |
-| `shazam` | | `shazam.language`、`shazam.country`、`shazam.timezone` |
+| `shazam` | | `shazam.language`, `shazam.country`, `shazam.timezone` |
 | `audd` | | `audd.apiToken` |
-| `acr` | `acrcloud` | `acr.host`、`acr.accessKey`、`acr.accessSecret`、`acr.mode` |
-| `tencent` | `qq`、`qqmusic` | `tencent.mode` |
-| `netease` | `ncm` | `netease.proxyUrl`、または Non-Free 版のローカルエンコーダ |
+| `acr` | `acrcloud` | `acr.host`, `acr.accessKey`, `acr.accessSecret`, `acr.mode` |
+| `tencent` | `qq`, `qqmusic` | `tencent.mode` |
+| `netease` | `ncm` | `netease.proxyUrl`, or the local encoder from the non-free package |
 | `kugou` | `kg` | |
 
-`acr.mode` と `tencent.mode` は `original`（元音源）、`humming`（ハミング）、`both` です。省略時は `both` で、元音源の一致を優先します。Tencent では元音源が `fpType=5`、ハミングが `fpType=4` です。`both` は元音源が `not_match` のときだけハミングへ切り替えます。
+`acr.mode` and `tencent.mode` are `original` (the source recording), `humming`, and `both`. The default is `both`, which prefers a match against the source recording. On Tencent, the source recording is `fpType=5` and humming is `fpType=4`. With `both`, the library switches to humming only when the source recording returns `not_match`.
 
-Shazam の `language` は結果メタデータの言語です。`ja` や `ja-JP` を渡せます。地域を付けて `country` を省略すると、その地域が店頭コードになります。省略時は `en` / `US` です。
+Shazam's `language` is the language of the result metadata. `ja` or `ja-JP` can be passed. If a region is included and `country` is omitted, that region becomes the storefront code. The defaults are `en` / `US`.
 
 ## Netease
 
-フィンガープリントの作成には `ncm-recognizer-proxy/ncm-audio-recognize` のプロプライエタリなブロブが必要です。この Free 版にはそのブロブを含めていません。事前処理プロキシの URL を渡してください。
+Creating a fingerprint requires the proprietary blob from `ncm-recognizer-proxy/ncm-audio-recognize`. This free package does not include that blob. Pass the URL of a preprocessing proxy.
 
 ```ts
 await recognize(audio, 'netease', {
@@ -45,16 +47,16 @@ await recognize(audio, 'netease', {
 })
 ```
 
-プロキシには 48 kHz・モノラル・little-endian の float32 PCM を `application/octet-stream` で送ります。次のいずれかを返します。
+The library sends 48 kHz mono little-endian float32 PCM to the proxy as `application/octet-stream`. The proxy returns one of the following:
 
-- フィンガープリント文字列、または `{ "fingerprint": "..." }`（`rawdata` / `encoded` でも可）
-- 既存のフルプロキシと同じ認識結果の配列
+- A fingerprint string, or `{ "fingerprint": "..." }` (`rawdata` / `encoded` are also accepted)
+- An array of recognition results, in the same shape as an existing full proxy
 
-フィンガープリントが返った場合、このライブラリが `https://interface.music.163.com/api/music/audio/match` を呼びます。ローカルでフィンガープリントを作る場合は `liblibrezam-nonfree` を使います。
+When a fingerprint is returned, this library calls `https://interface.music.163.com/api/music/audio/match`. To build the fingerprint locally, use `liblibrezam-nonfree`.
 
 ## ACRCloud
 
-デフォルトの認証情報は含めていません。ホスト、アクセスキー、シークレットを毎回指定します。
+Default credentials are not included. Pass the host, access key, and secret on every call.
 
 ```ts
 await recognize(audio, 'acr', {
@@ -67,16 +69,16 @@ await recognize(audio, 'acr', {
 })
 ```
 
-## その他
+## Other
 
-- `fetch` で HTTP クライアントを差し替えられます。
-- `signal` で中断できます。
-- `includeRaw: true` で提供者の応答を `raw` に残します。
-- 圧縮音声のデコードは `OfflineAudioContext` で行います。Node.js では `node-web-audio-api` を使います。
+- The HTTP client can be replaced with `fetch`.
+- A request can be aborted with `signal`.
+- `includeRaw: true` keeps the provider response on `raw`.
+- Compressed audio is decoded with `OfflineAudioContext`. On Node.js, `node-web-audio-api` is used.
 
-一致しない場合は `RecognitionError` を投げます。`error.backend` にバックエンド名が入ります。
+When nothing matches, the library throws `RecognitionError`. `error.backend` is the backend name.
 
-リポジトリから使うときは、先にビルドします。
+Build before using the package from this repository.
 
 ```sh
 npm install
@@ -84,8 +86,8 @@ npm run build
 npm test
 ```
 
-`shazam-api` は [asivery/node-shazam-api](https://github.com/asivery/node-shazam-api) のコミット `0ad48ce` を GitHub のアーカイブから直接入れます。上流の `files` は `dist` だけですが、その成果物はリポジトリに無いので、`github:` 指定だとソースが落ちます。`npm run build` が依存先の `dist` を生成します。
+`shazam-api` is installed directly from the GitHub archive of [asivery/node-shazam-api](https://github.com/asivery/node-shazam-api) at commit `0ad48ce`. Upstream `files` lists only `dist`, but that build output is not in the repository, so a `github:` specifier would download the source. `npm run build` generates the dependency's `dist`.
 
-## ライセンス
+## License
 
-GNU Affero General Public License v3 です。Shazam のシグネチャ生成は [asivery/node-shazam-api](https://github.com/asivery/node-shazam-api)（GPL-2.0）を使っています。Kugou のリクエスト形は lx-music-desktop-enhanced（Apache-2.0）に沿っています。
+GNU Affero General Public License v3. Shazam signature generation uses [asivery/node-shazam-api](https://github.com/asivery/node-shazam-api) (GPL-2.0). The Kugou request shape follows lx-music-desktop-enhanced (Apache-2.0).
