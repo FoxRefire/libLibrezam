@@ -8,7 +8,7 @@ license = "AGPL-3.0-only"
 license-files = ["LICENSE"]
 dependencies = [
     "httpx>=0.27",
-    "shazamio @ file:../ShazamIO",
+    "shazamio>=0.9.0",
 ]
 
 [project.urls]
