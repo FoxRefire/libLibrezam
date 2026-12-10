@@ -87,4 +87,4 @@ python -m unittest discover -s python/liblibrezam/tests
 
 ## ライセンス
 
-GNU Affero General Public License v3 です。Shazam は shazamio（MIT）を使います。Kugou のリクエスト形は lx-music-desktop-enhanced（Apache-2.0）に沿っています。
+GNU General Public License v3 です。Shazam は shazamio（MIT）を使います。Kugou のリクエスト形は lx-music-desktop-enhanced（Apache-2.0）に沿っています。

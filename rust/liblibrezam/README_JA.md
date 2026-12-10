@@ -105,4 +105,4 @@ rust/liblibrezam/build-android.sh
 
 ## ライセンス
 
-GNU Affero General Public License v3 です。Shazam のシグネチャ生成は songrec-lib（GPL-3.0-or-later）を使います。組み合わせて配るときの条件は AGPL-3.0 になります。Kugou のリクエスト形は lx-music-desktop-enhanced（Apache-2.0）に沿っています。
+GNU General Public License v3 です。Shazam のシグネチャ生成は songrec-lib（GPL-3.0-or-later）を使います。組み合わせて配るときの条件は GPL-3.0 になります。Kugou のリクエスト形は lx-music-desktop-enhanced（Apache-2.0）に沿っています。

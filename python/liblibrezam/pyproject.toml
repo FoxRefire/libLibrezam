@@ -4,7 +4,7 @@ version = "1.0.0"
 description = "Normalized music recognition for the Librezam backends. Netease fingerprinting uses a preprocessing proxy and does not include a proprietary blob."
 readme = "README.md"
 requires-python = ">=3.11"
-license = "AGPL-3.0-only"
+license = "GPL-3.0-only"
 license-files = ["LICENSE"]
 dependencies = [
     "httpx>=0.27",

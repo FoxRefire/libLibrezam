@@ -32,6 +32,6 @@ Usage, backend options, and build steps are in each package README.
 
 ## License
 
-The free packages are GNU Affero General Public License v3. See each package `LICENSE`.
+The TypeScript free package is GNU Affero General Public License v3. The Python and Rust packages are GNU General Public License v3. See each package `LICENSE`.
 
 `liblibrezam-nonfree` ships the same AGPL-3.0 sources together with a proprietary Netease fingerprint blob. That blob is not Free Software. See [`liblibrezam-nonfree/NOTICE`](liblibrezam-nonfree/NOTICE).

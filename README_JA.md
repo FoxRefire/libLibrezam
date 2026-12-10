@@ -32,6 +32,6 @@ Librezam の各バックエンド（Shazam、AudD、ACRCloud、Tencent、Netease
 
 ## ライセンス
 
-Free 版は GNU Affero General Public License v3 です。各パッケージの `LICENSE` を見てください。
+TypeScript の Free 版は GNU Affero General Public License v3 です。Python 版と Rust 版は GNU General Public License v3 です。各パッケージの `LICENSE` を見てください。
 
 `liblibrezam-nonfree` は同じ AGPL-3.0 のソースと、プロプライエタリな Netease のフィンガープリント用ブロブを同梱します。そのブロブはフリーソフトウェアではありません。[`liblibrezam-nonfree/NOTICE`](liblibrezam-nonfree/NOTICE) を見てください。

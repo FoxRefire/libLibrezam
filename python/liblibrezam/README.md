@@ -87,4 +87,4 @@ python -m unittest discover -s python/liblibrezam/tests
 
 ## License
 
-GNU Affero General Public License v3. Shazam uses shazamio (MIT). The Kugou request shape follows lx-music-desktop-enhanced (Apache-2.0).
+GNU General Public License v3. Shazam uses shazamio (MIT). The Kugou request shape follows lx-music-desktop-enhanced (Apache-2.0).

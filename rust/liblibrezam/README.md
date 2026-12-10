@@ -105,4 +105,4 @@ When linking the static library into your own NDK module, also link `aaudio`, `a
 
 ## License
 
-GNU Affero General Public License v3. Shazam signature generation uses songrec-lib (GPL-3.0-or-later). Distributing them together is under the terms of AGPL-3.0. The Kugou request shape follows lx-music-desktop-enhanced (Apache-2.0).
+GNU General Public License v3. Shazam signature generation uses songrec-lib (GPL-3.0-or-later). Distributing them together is under the terms of GPL-3.0. The Kugou request shape follows lx-music-desktop-enhanced (Apache-2.0).
