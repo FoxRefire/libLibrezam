@@ -2,8 +2,8 @@ use std::io::{Cursor, Write};
 use std::num::NonZero;
 use std::path::Path;
 
-use songrec::core::fingerprinting::algorithm::SignatureGenerator;
-use songrec::core::fingerprinting::signature_format::DecodedSignature;
+use songrec::DecodedSignature;
+use songrec::SignatureGenerator;
 
 use crate::error::RecognitionError;
 
@@ -49,25 +49,21 @@ pub(crate) fn decode_mono(bytes: &[u8], sample_rate: u32, backend: &str) -> Resu
 }
 
 pub(crate) fn shazam_signature(bytes: &[u8], path: Option<&Path>) -> Result<DecodedSignature, RecognitionError> {
-    // SongRec builds megabyte FFT tables with `Box::new([0.0; N])`, which
-    // materializes the arrays on the stack before moving them. Tokio worker
-    // threads are too small for that, so the generator runs on its own stack.
-    let owned_bytes = bytes.to_vec();
-    let owned_path = path.map(Path::to_path_buf);
-    let handle = std::thread::Builder::new()
-        .name("songrec-signature".to_string())
-        .stack_size(8 * 1024 * 1024)
-        .spawn(move || generate_signature(&owned_bytes, owned_path.as_deref()))
-        .map_err(|error| RecognitionError::new("shazam", format!("Failed to generate a Shazam signature: {error}")))?;
-    match handle.join() {
-        Ok(result) => result,
-        Err(_) => Err(RecognitionError::new("shazam", "Failed to generate a Shazam signature")),
-    }
+    generate_signature(bytes, path)
+}
+
+fn signature_path(path: &Path) -> Result<&str, RecognitionError> {
+    path.to_str().ok_or_else(|| {
+        RecognitionError::new(
+            "shazam",
+            "Failed to generate a Shazam signature: the audio path is not UTF-8",
+        )
+    })
 }
 
 fn generate_signature(bytes: &[u8], path: Option<&Path>) -> Result<DecodedSignature, RecognitionError> {
     let generated = if let Some(path) = path {
-        SignatureGenerator::make_signature_from_file(path)
+        SignatureGenerator::make_signature_from_file(signature_path(path)?)
     } else {
         let mut file = match tempfile::NamedTempFile::new() {
             Ok(file) => file,
@@ -84,7 +80,7 @@ fn generate_signature(bytes: &[u8], path: Option<&Path>) -> Result<DecodedSignat
                 format!("Failed to generate a Shazam signature: {error}"),
             ));
         }
-        SignatureGenerator::make_signature_from_file(file.path())
+        SignatureGenerator::make_signature_from_file(signature_path(file.path())?)
     };
     generated.map_err(|error| {
         RecognitionError::new("shazam", format!("Failed to generate a Shazam signature: {error}"))

@@ -91,7 +91,7 @@ fn load_audio(audio: AudioInput, backend: &str) -> Result<(Vec<u8>, Option<std::
 /// Recognize music in `audio` with one Librezam backend.
 ///
 /// A string or path is read from the filesystem. `Vec<u8>` and `&[u8]` are the
-/// file bytes. Shazam fingerprints are produced by SongRec. Netease fingerprints
+/// file bytes. Shazam fingerprints are produced by songrec-lib. Netease fingerprints
 /// are produced by `netease.proxy_url` only; this crate does not embed a blob.
 pub async fn recognize(
     audio: impl IntoAudio,
@@ -353,7 +353,11 @@ mod tests {
             country: None,
             timezone: Some("Asia/Tokyo".to_string()),
         };
-        let result = recognize(wav_bytes(&[0, 1000, -1000, 0, 500], 16000), "shazam", &options).await.unwrap();
+        let mut samples = Vec::with_capacity(3 * 16000);
+        for index in 0..(3 * 16000) {
+            samples.push(if index % 2 == 0 { 1000 } else { -1000 });
+        }
+        let result = recognize(wav_bytes(&samples, 16000), "shazam", &options).await.unwrap();
         assert_eq!(result.backend, "shazam");
         assert_eq!(result.album, "LP");
         assert_eq!(result.art, "https://example/art.jpg");

@@ -17,7 +17,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "build:shazam": "test -x node-shazam-api/node_modules/.bin/tsc || npm install --prefix node-shazam-api --ignore-scripts; npm run build --prefix node-shazam-api",
+    "build:shazam": "npm install --prefix node_modules/shazam-api --ignore-scripts && npm run build --prefix node_modules/shazam-api",
     "build": "npm run build:shazam && tsc -p tsconfig.json",
     "prepare": "npm run build:shazam",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json",
@@ -29,7 +29,7 @@
   "license": "AGPL-3.0-only",
   "dependencies": {
     "node-web-audio-api": "^1.0.4",
-    "shazam-api": "file:./node-shazam-api"
+    "shazam-api": "https://github.com/asivery/node-shazam-api/archive/0ad48cea4a415e6f2f5f808a4b08e94c1640963c.tar.gz"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",

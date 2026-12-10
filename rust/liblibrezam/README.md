@@ -2,7 +2,7 @@
 
 Librezam の各バックエンド（Shazam、AudD、ACRCloud、Tencent、Netease、Kugou）へ音声を送り、同じ形の認識結果を返す Rust ライブラリです。TypeScript 版と同じフィールドを返します。
 
-Shazam の指紋は [SongRec](https://github.com/marin-m/SongRec) が作ります。同梱の `rust/SongRec` を、GUI なしのライブラリターゲットとして使います。言語・国・タイムゾーンを指定できるよう、Shazam への HTTP リクエスト自体はこのクレートが送ります。
+Shazam の指紋は [songrec-lib](https://lib.rs/crates/songrec-lib) が作ります。言語・国・タイムゾーンを指定できるよう、Shazam への HTTP リクエスト自体はこのクレートが送ります。
 
 音声はファイルパスか、ファイルそのもののバイト列です。`recognize` は非同期で、実行には tokio のランタイムが必要です。
 
@@ -76,8 +76,8 @@ acr.mode = Some(MatchMode::Humming);
 cargo test --manifest-path rust/liblibrezam/Cargo.toml
 ```
 
-SongRec は `default-features = false` で結ぶので、GTK や libadwaita は要りません。
+Shazam の指紋は crates.io の [songrec-lib](https://lib.rs/crates/songrec-lib) 0.5.4 です。GTK や libadwaita は使いません。
 
 ## ライセンス
 
-GNU Affero General Public License v3 です。Shazam のシグネチャ生成は SongRec（GPL-3.0-or-later）を使います。組み合わせて配るときの条件は AGPL-3.0 になります。Kugou のリクエスト形は lx-music-desktop-enhanced（Apache-2.0）に沿っています。
+GNU Affero General Public License v3 です。Shazam のシグネチャ生成は songrec-lib（GPL-3.0-or-later）を使います。組み合わせて配るときの条件は AGPL-3.0 になります。Kugou のリクエスト形は lx-music-desktop-enhanced（Apache-2.0）に沿っています。

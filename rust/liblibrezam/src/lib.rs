@@ -1,7 +1,8 @@
 //! Normalized music recognition for the Librezam backends.
 //!
-//! Shazam signatures come from SongRec. Netease fingerprinting uses a
-//! preprocessing proxy and does not include a proprietary blob.
+//! Shazam signatures come from songrec-lib. Netease
+//! fingerprinting uses a preprocessing proxy and does not include a
+//! proprietary blob.
 
 mod audio;
 mod backends;

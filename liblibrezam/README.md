@@ -79,14 +79,13 @@ await recognize(audio, 'acr', {
 リポジトリから使うときは、先にビルドします。
 
 ```sh
-git submodule update --init
 npm install
 npm run build
 npm test
 ```
 
-`node-shazam-api` は [asivery/node-shazam-api](https://github.com/asivery/node-shazam-api) の Git サブモジュールです。ビルド結果はリポジトリに含まれないので、`npm install` と `npm run build` が `dist` を生成します。
+`shazam-api` は [asivery/node-shazam-api](https://github.com/asivery/node-shazam-api) のコミット `0ad48ce` を GitHub のアーカイブから直接入れます。上流の `files` は `dist` だけですが、その成果物はリポジトリに無いので、`github:` 指定だとソースが落ちます。`npm run build` が依存先の `dist` を生成します。
 
 ## ライセンス
 
-GNU Affero General Public License v3 です。Shazam のシグネチャ生成は、このパッケージ内の `node-shazam-api`（[上流](https://github.com/asivery/node-shazam-api)、GPL-2.0）を使っています。Kugou のリクエスト形は lx-music-desktop-enhanced（Apache-2.0）に沿っています。
+GNU Affero General Public License v3 です。Shazam のシグネチャ生成は [asivery/node-shazam-api](https://github.com/asivery/node-shazam-api)（GPL-2.0）を使っています。Kugou のリクエスト形は lx-music-desktop-enhanced（Apache-2.0）に沿っています。
