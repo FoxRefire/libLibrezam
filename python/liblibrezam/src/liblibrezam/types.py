@@ -82,7 +82,7 @@ class KugouOptions:
 class RecognizeOptions:
     streaming_links: bool = True
     include_raw: bool = False
-    #: HTTP client for every backend except Shazam, which uses ShazamIO's client.
+    #: HTTP client for every backend except Shazam, which uses shazamio's client.
     client: httpx.AsyncClient | None = None
     shazam: ShazamOptions | None = None
     audd: AuddOptions | None = None

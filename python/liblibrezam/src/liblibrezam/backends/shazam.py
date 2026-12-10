@@ -124,7 +124,7 @@ def track_from_shazam_payload(payload: dict[str, Any], include_raw: bool) -> Rec
 
 
 def shazam_search_body(signature: Any, timezone: str) -> dict[str, Any]:
-    """ShazamIO's signature timezone is fixed. The request body carries the caller's timezone."""
+    """shazamio's signature timezone is fixed. The request body carries the caller's timezone."""
     from shazamio.converter import Converter
 
     return Converter.data_search(
@@ -136,16 +136,16 @@ def shazam_search_body(signature: Any, timezone: str) -> dict[str, Any]:
 
 
 async def recognize_with_shazamio(data: bytes, options: ShazamOptions | None) -> dict[str, Any]:
-    """Fingerprints with ShazamIO and sends ShazamIO's discovery request."""
+    """Fingerprints with PyPI shazamio and sends its discovery request."""
     try:
         import uuid
 
-        from shazamio import ResponseTrack, Shazam
-        from shazamio.misc import ShazamUrl
+        from shazamio import Shazam
+        from shazamio.misc import Device, ShazamUrl
     except ImportError as error:
         raise RecognitionError(
             "shazam",
-            "ShazamIO is not installed. Install the bundled python/ShazamIO checkout.",
+            "shazamio is not installed. Install it from PyPI.",
         ) from error
 
     language, country = resolve_shazam_locale(options)
@@ -157,7 +157,7 @@ async def recognize_with_shazamio(data: bytes, options: ShazamOptions | None) ->
                 "POST",
                 ShazamUrl.SEARCH_FROM_FILE.format(
                     language=language,
-                    device=shazam.recognition_device.value,
+                    device=Device.IPHONE.value,
                     endpoint_country=country,
                     uuid_1=str(uuid.uuid4()).upper(),
                     uuid_2=str(uuid.uuid4()).upper(),
@@ -165,19 +165,17 @@ async def recognize_with_shazamio(data: bytes, options: ShazamOptions | None) ->
                 headers=shazam.headers(),
                 json=shazam_search_body(signature, timezone),
             )
-            answer = ResponseTrack.model_validate(payload)
     except RecognitionError:
         raise
     except Exception as error:
         raise RecognitionError("shazam", f"Shazam recognition failed: {error}") from error
-    dumped = answer.model_dump()
-    if isinstance(dumped, dict):
-        return dumped
-    raise RecognitionError("shazam", "Shazam recognition failed: unexpected ShazamIO response")
+    if isinstance(payload, dict):
+        return payload
+    raise RecognitionError("shazam", "Shazam recognition failed: unexpected shazamio response")
 
 
 async def recognize_shazam(data: bytes, options: ShazamOptions | None, include_raw: bool) -> RecognitionResult:
-    # Validate locale before asking ShazamIO to open a connection.
+    # Validate locale before asking shazamio to open a connection.
     resolve_shazam_locale(options)
     payload = await recognize_with_shazamio(data, options)
     return track_from_shazam_payload(payload, include_raw)

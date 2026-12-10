@@ -2,7 +2,7 @@
 
 Librezam の各バックエンド（Shazam、AudD、ACRCloud、Tencent、Netease、Kugou）へ音声を送り、同じ形の認識結果を返す Python ライブラリです。TypeScript 版と同じフィールドを返します。
 
-Shazam の指紋生成と問い合わせは [ShazamIO](https://github.com/shazamio/ShazamIO) が行います。同梱の `python/ShazamIO` を使います。
+Shazam の指紋生成と問い合わせは PyPI の [shazamio](https://pypi.org/project/shazamio/) が行います。
 
 音声はファイルパスか、ファイルそのもののバイト列です。
 
@@ -34,9 +34,9 @@ asyncio.run(main())
 
 `acr.mode` と `tencent.mode` は `original`（元音源）、`humming`（ハミング）、`both` です。省略時は `both` で、元音源の一致を優先します。Tencent では元音源が `fpType=5`、ハミングが `fpType=4` です。`both` は元音源が `not_match` のときだけハミングへ切り替えます。
 
-Shazam の `language` は結果メタデータの言語です。`ja` や `ja-JP` を渡せます。地域を付けて `country` を省略すると、その地域が店頭コードになります。省略時は `en` / `US` です。指紋は ShazamIO が作り、`timezone` は ShazamIO のリクエスト形に載せて送ります。省略時は `Europe/Paris` です。
+Shazam の `language` は結果メタデータの言語です。`ja` や `ja-JP` を渡せます。地域を付けて `country` を省略すると、その地域が店頭コードになります。省略時は `en` / `US` です。指紋は shazamio が作り、`timezone` は shazamio のリクエスト形に載せて送ります。省略時は `Europe/Paris` です。
 
-Shazam 以外の HTTP は `RecognizeOptions.client` に渡した `httpx.AsyncClient` を使います。Shazam は ShazamIO 自身のクライアントを使います。
+Shazam 以外の HTTP は `RecognizeOptions.client` に渡した `httpx.AsyncClient` を使います。Shazam は shazamio 自身のクライアントを使います。
 
 ## Netease
 
@@ -81,8 +81,8 @@ pip install -e python/liblibrezam
 python -m unittest discover -s python/liblibrezam/tests
 ```
 
-`pip install` は隣の `python/ShazamIO` も入れます。
+`shazamio` は PyPI の依存として入ります。
 
 ## ライセンス
 
-GNU Affero General Public License v3 です。Shazam は ShazamIO（MIT）を使います。Kugou のリクエスト形は lx-music-desktop-enhanced（Apache-2.0）に沿っています。
+GNU Affero General Public License v3 です。Shazam は shazamio（MIT）を使います。Kugou のリクエスト形は lx-music-desktop-enhanced（Apache-2.0）に沿っています。

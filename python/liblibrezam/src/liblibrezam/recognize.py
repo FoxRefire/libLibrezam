@@ -62,7 +62,7 @@ async def recognize(
 
     `audio` is a filesystem path or the file bytes. Every backend returns the same
     title, artist, album, artwork, and streaming-link fields. Shazam fingerprints
-    go through ShazamIO. Netease fingerprints go through `netease.proxy_url` only.
+    go through PyPI shazamio. Netease fingerprints go through `netease.proxy_url` only.
     """
     options = options or RecognizeOptions()
     name = resolve_backend(backend)
