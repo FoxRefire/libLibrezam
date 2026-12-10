@@ -78,6 +78,29 @@ cargo test --manifest-path rust/liblibrezam/Cargo.toml
 
 Shazam の指紋は crates.io の [songrec-lib](https://lib.rs/crates/songrec-lib) 0.5.4 です。GTK や libadwaita は使いません。
 
+## Android NDK
+
+`build-android.sh` は NDK の clang で `arm64-v8a`、`armeabi-v7a`、`x86_64`、`x86` をクロスコンパイルします。ホストに CMake が必要です。Shazam の指紋ライブラリが AWS-LC を CMake で組み立てるためです。API 26 以上が必要です。64-bit の `.so` は 16 KB ページ境界に揃えます。リリースビルドの `.so` はデバッグ情報を削ります。
+
+```sh
+export ANDROID_NDK_HOME="$HOME/Android/Sdk/ndk/android-ndk-r27c"
+rust/liblibrezam/build-android.sh
+```
+
+特定の ABI だけ作るときは `rust/liblibrezam/build-android.sh arm64-v8a` です。デバッグビルドは `ANDROID_BUILD_PROFILE=debug` です。Rust の Android ターゲットが無ければ、スクリプトが `rustup target add` します。
+
+成果物は次の場所です。
+
+- `rust/liblibrezam/target/android/jniLibs/<abi>/liblibrezam.so`
+- `rust/liblibrezam/target/android/jniLibs/<abi>/liblibrezam.a`
+- `rust/liblibrezam/target/android/include/liblibrezam.h`
+
+共有ライブラリは `liblibrezam_recognize` と `liblibrezam_string_free` を出します。`c-api` feature がこの C ABI を有効にします。入力は音声ファイルのバイト列、バックエンド名、オプションの JSON です。成功時の戻り値は認識結果の JSON です。呼び出し側は `liblibrezam_string_free` で文字列を解放します。
+
+バイト列から Shazam の指紋を作るときは一時ファイルを書きます。Android では呼ぶ前に `TMPDIR` をアプリのキャッシュディレクトリにしてください。
+
+静的ライブラリを自分の NDK モジュールにリンクするときは、最終リンクで `aaudio`、`android`、`log`、`dl`、`m` も付けます。共有ライブラリは `libdl`、`libm`、`libc` にリンク済みです。
+
 ## ライセンス
 
 GNU Affero General Public License v3 です。Shazam のシグネチャ生成は songrec-lib（GPL-3.0-or-later）を使います。組み合わせて配るときの条件は AGPL-3.0 になります。Kugou のリクエスト形は lx-music-desktop-enhanced（Apache-2.0）に沿っています。

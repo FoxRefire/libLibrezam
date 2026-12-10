@@ -7,6 +7,10 @@ license = "AGPL-3.0-only"
 description = "Normalized music recognition for the Librezam backends. Netease fingerprinting uses a preprocessing proxy and does not include a proprietary blob."
 readme = "README.md"
 
+[features]
+# C ABI (`liblibrezam_recognize`) for Android NDK and other native callers.
+c-api = ["dep:tokio"]
+
 [dependencies]
 async-trait = "0.1"
 base64 = "0.22"
@@ -30,6 +34,7 @@ serde_urlencoded = "0.7"
 sha1 = "0.10"
 songrec-lib = "0.5.4"
 tempfile = "3"
+tokio = { version = "1", optional = true, default-features = false, features = ["rt", "net", "time", "io-util"] }
 uuid = { version = "1", features = ["v4"] }
 
 [dev-dependencies]

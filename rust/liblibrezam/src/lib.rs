@@ -7,6 +7,8 @@
 mod audio;
 mod backends;
 mod error;
+#[cfg(feature = "c-api")]
+mod ffi;
 mod http;
 mod recognize;
 mod streaming;
