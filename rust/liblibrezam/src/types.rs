@@ -236,6 +236,8 @@ pub struct RecognitionResult {
     pub duckduckgo_search: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub musicbrainz: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub lrclib: Option<String>,
 }
 
 impl RecognitionResult {
@@ -261,6 +263,7 @@ impl RecognitionResult {
             google_search: None,
             duckduckgo_search: None,
             musicbrainz: None,
+            lrclib: None,
         }
     }
 }

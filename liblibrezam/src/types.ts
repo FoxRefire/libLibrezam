@@ -123,6 +123,7 @@ export interface RecognitionResult {
     google_search?: string
     duckduckgo_search?: string
     musicbrainz?: string
+    lrclib?: string
 }
 
 export type RecognizedTrack = Omit<RecognitionResult, 'backend'>

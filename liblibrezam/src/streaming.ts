@@ -56,6 +56,10 @@ export const STREAMING_PROVIDERS: Record<string, { name: string, url: string }> 
     musicbrainz: {
         name: 'MusicBrainz',
         url: 'https://musicbrainz.org/search?query=$s&type=recording'
+    },
+    lrclib: {
+        name: 'LRCLIB',
+        url: 'https://lrclib.net/search/$s'
     }
 }
 

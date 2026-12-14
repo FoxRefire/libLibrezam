@@ -161,6 +161,7 @@ class LibraryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.album, "LP")
         self.assertIn("Song%20Artist", result.spotify or "")
         self.assertTrue((result.apple or "").startswith("https://music.apple.com/search"))
+        self.assertEqual(result.lrclib, "https://lrclib.net/search/Song%20Artist")
 
     async def test_audd_and_acr(self) -> None:
         seen: list[httpx.Request] = []

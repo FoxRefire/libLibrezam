@@ -50,6 +50,7 @@ pub const STREAMING_PROVIDERS: &[StreamingProvider] = &[
     StreamingProvider { key: "google_search", name: "Google Search", url: "https://www.google.com/search?q=$s" },
     StreamingProvider { key: "duckduckgo_search", name: "DuckDuckGo Search", url: "https://duckduckgo.com/?q=$s" },
     StreamingProvider { key: "musicbrainz", name: "MusicBrainz", url: "https://musicbrainz.org/search?query=$s&type=recording" },
+    StreamingProvider { key: "lrclib", name: "LRCLIB", url: "https://lrclib.net/search/$s" },
 ];
 
 pub(crate) fn encode_uri_component(value: &str) -> String {
@@ -80,6 +81,7 @@ pub(crate) fn add_stream_links(result: &mut RecognitionResult) {
             "google_search" => &mut result.google_search,
             "duckduckgo_search" => &mut result.duckduckgo_search,
             "musicbrainz" => &mut result.musicbrainz,
+            "lrclib" => &mut result.lrclib,
             _ => continue,
         };
         fill(slot, provider.url, &query);

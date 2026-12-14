@@ -362,6 +362,7 @@ mod tests {
         assert_eq!(result.album, "LP");
         assert_eq!(result.art, "https://example/art.jpg");
         assert!(result.spotify.as_deref().unwrap().contains("Song%20Artist"));
+        assert_eq!(result.lrclib.as_deref(), Some("https://lrclib.net/search/Song%20Artist"));
         let request = &http.requests.lock().unwrap()[0];
         assert!(request.url.contains("/ja/JP/iphone/"));
         let HttpBody::Text(body) = &request.body else { panic!("json") };

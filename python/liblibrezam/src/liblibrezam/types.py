@@ -114,3 +114,4 @@ class RecognitionResult:
     google_search: str | None = None
     duckduckgo_search: str | None = None
     musicbrainz: str | None = None
+    lrclib: str | None = None

@@ -29,6 +29,7 @@ STREAMING_PROVIDERS: dict[str, StreamingProvider] = {
     "musicbrainz": StreamingProvider(
         "MusicBrainz", "https://musicbrainz.org/search?query=$s&type=recording"
     ),
+    "lrclib": StreamingProvider("LRCLIB", "https://lrclib.net/search/$s"),
 }
 
 # encodeURIComponent leaves these characters alone.
